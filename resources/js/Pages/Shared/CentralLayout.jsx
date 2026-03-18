@@ -4,6 +4,7 @@ import { Link, usePage } from '@inertiajs/react';
 export default function CentralLayout({ title, children }) {
     const { props } = usePage();
     const user = props?.auth?.user;
+    const isAdmin = user?.role === 'admin';
 
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -27,6 +28,30 @@ export default function CentralLayout({ title, children }) {
                                 Admin Login
                             </Link>
                         )}
+                        {user && isAdmin ? (
+                            <Link
+                                href="/admin/users"
+                                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
+                            >
+                                Users
+                            </Link>
+                        ) : null}
+                        {user && isAdmin ? (
+                            <Link
+                                href="/admin/plans"
+                                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
+                            >
+                                Plans
+                            </Link>
+                        ) : null}
+                        {user && isAdmin ? (
+                            <Link
+                                href="/admin/billing/settings"
+                                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
+                            >
+                                Billing
+                            </Link>
+                        ) : null}
                     </div>
                 </div>
             </header>

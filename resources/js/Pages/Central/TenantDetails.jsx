@@ -7,6 +7,16 @@ export default function TenantDetails({ tenant }) {
     const user = props?.auth?.user;
     const canManage = user?.role === 'admin';
 
+    function updateSubscription(e) {
+        e.preventDefault();
+
+        const form = new FormData(e.currentTarget);
+        router.put(`/admin/tenants/${tenant.id}/subscription`, {
+            plan: form.get('plan'),
+            subscription_status: form.get('subscription_status'),
+        });
+    }
+
     function ensureDb() {
         router.post(`/admin/tenants/${tenant.id}/ensure-db`);
     }
@@ -140,6 +150,49 @@ export default function TenantDetails({ tenant }) {
                                 <div className="text-sm text-slate-500">Admin role required for destructive actions.</div>
                             )}
                         </div>
+                    </div>
+
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                        <div className="text-sm font-semibold text-slate-900">Subscription</div>
+                        <div className="mt-2 text-sm text-slate-600">Plan: {tenant.plan || 'free'}</div>
+                        <div className="mt-1 text-sm text-slate-600">Status: {tenant.subscription_status || 'active'}</div>
+
+                        {canManage ? (
+                            <form onSubmit={updateSubscription} className="mt-4 space-y-3">
+                                <div>
+                                    <label className="text-sm font-medium text-slate-700">Plan</label>
+                                    <select
+                                        name="plan"
+                                        defaultValue={tenant.plan || 'free'}
+                                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+                                    >
+                                        <option value="free">free</option>
+                                        <option value="pro">pro</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="text-sm font-medium text-slate-700">Status</label>
+                                    <select
+                                        name="subscription_status"
+                                        defaultValue={tenant.subscription_status || 'active'}
+                                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+                                    >
+                                        <option value="active">active</option>
+                                        <option value="past_due">past_due</option>
+                                        <option value="canceled">canceled</option>
+                                    </select>
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    className="inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+                                >
+                                    Save
+                                </button>
+                            </form>
+                        ) : (
+                            <div className="mt-4 text-sm text-slate-500">Admin role required to edit subscription.</div>
+                        )}
                     </div>
                 </div>
             </div>

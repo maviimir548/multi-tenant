@@ -44,8 +44,8 @@ Route::middleware([
         Route::post('/integrations/settings/google', [TenantIntegrationSettingsController::class, 'storeGoogle'])->middleware('auth')->name('tenant.integrations.settings.google.store');
         Route::get('/integrations/google-business/connect', [TenantGoogleBusinessIntegrationController::class, 'connect'])->middleware('auth')->name('tenant.integrations.google_business.connect');
         Route::post('/integrations/google-business/disconnect', [TenantGoogleBusinessIntegrationController::class, 'disconnect'])->middleware('auth')->name('tenant.integrations.google_business.disconnect');
-        Route::post('/integrations/google-business/sync-locations', [TenantGoogleBusinessSyncController::class, 'syncLocations'])->middleware('auth')->name('tenant.integrations.google_business.sync_locations');
-        Route::post('/integrations/google-business/import-reviews', [TenantGoogleBusinessSyncController::class, 'importReviews'])->middleware('auth')->name('tenant.integrations.google_business.import_reviews');
+        Route::post('/integrations/google-business/sync-locations', [TenantGoogleBusinessSyncController::class, 'syncLocations'])->middleware(['auth', 'tenant.paid'])->name('tenant.integrations.google_business.sync_locations');
+        Route::post('/integrations/google-business/import-reviews', [TenantGoogleBusinessSyncController::class, 'importReviews'])->middleware(['auth', 'tenant.paid'])->name('tenant.integrations.google_business.import_reviews');
 
         Route::get('/reviews', [TenantReviewController::class, 'index'])->middleware('auth')->name('tenant.reviews.index');
         Route::get('/reviews/{review}', [TenantReviewController::class, 'show'])->middleware('auth')->name('tenant.reviews.show');

@@ -20,6 +20,8 @@ class CentralTenantDetailsController extends Controller
                 'id' => $tenant->id,
                 'created_at' => optional($tenant->created_at)->toISOString(),
                 'archived_at' => optional($tenant->archived_at)->toISOString(),
+                'plan' => $tenant->plan,
+                'subscription_status' => $tenant->subscription_status,
                 'domains' => $tenant->domains->pluck('domain')->values(),
                 'db' => [
                     'name' => $dbName,

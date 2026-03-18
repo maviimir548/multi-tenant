@@ -12,6 +12,7 @@ class Location extends Model
 
     protected $fillable = [
         'name',
+        'external_location_id',
         'timezone',
         'address_line_1',
         'address_line_2',

@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Artisan;
 use App\Models\Tenant;
 use App\Models\Location;
 use App\Models\Review;
+use App\Services\TenantGoogleBusinessSyncService;
+use Stancl\Tenancy\Facades\Tenancy;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -14,13 +16,48 @@ Artisan::command('tenant:create {domain}', function () {
     $domain = (string) $this->argument('domain');
 
     $tenant = Tenant::create();
-    $tenant->database()->manager()->createDatabase($tenant);
     $tenant->domains()->create([
         'domain' => $domain,
     ]);
 
     $this->info($tenant->id);
 })->purpose('Create a tenant and attach a domain');
+
+Artisan::command('tenant:google-sync {tenantId?} {--locations} {--reviews}', function () {
+    $tenantId = $this->argument('tenantId');
+    $doLocations = (bool) $this->option('locations');
+    $doReviews = (bool) $this->option('reviews');
+
+    if (! $doLocations && ! $doReviews) {
+        $doLocations = true;
+        $doReviews = true;
+    }
+
+    $tenants = $tenantId ? Tenant::query()->where('id', $tenantId)->get() : Tenant::query()->get();
+
+    foreach ($tenants as $tenant) {
+        $this->line('Tenant: '.$tenant->id);
+
+        try {
+            Tenancy::initialize($tenant);
+            $service = app(TenantGoogleBusinessSyncService::class);
+
+            if ($doLocations) {
+                $result = $service->syncLocations();
+                $this->info("Locations: created {$result['created']}, updated {$result['updated']}");
+            }
+
+            if ($doReviews) {
+                $result = $service->importReviews();
+                $this->info("Reviews: imported {$result['imported']}, skipped {$result['skipped']}");
+            }
+        } catch (\Throwable $e) {
+            $this->error($e->getMessage());
+        } finally {
+            Tenancy::end();
+        }
+    }
+})->purpose('Sync Google Business locations/reviews for one tenant (or all tenants)');
 
 Artisan::command('tenant:ensure-db {tenantId?}', function () {
     $tenantId = $this->argument('tenantId');

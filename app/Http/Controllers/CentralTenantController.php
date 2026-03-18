@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\CentralAuditLog;
+use App\Models\Domain;
 use App\Models\Tenant;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class CentralTenantController extends Controller
@@ -65,8 +67,13 @@ class CentralTenantController extends Controller
         $subdomain = strtolower($validated['subdomain']);
         $domain = $subdomain.'.127.0.0.1.nip.io';
 
+        if (Domain::query()->where('domain', $domain)->exists()) {
+            throw ValidationException::withMessages([
+                'subdomain' => ['This subdomain is already taken.'],
+            ]);
+        }
+
         $tenant = Tenant::create();
-        $tenant->database()->manager()->createDatabase($tenant);
         $tenant->domains()->create([
             'domain' => $domain,
         ]);

@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'auth' => \App\Http\Middleware\Authenticate::class,
             'central.admin' => \App\Http\Middleware\RequireCentralAdminRole::class,
+            'tenant.paid' => \App\Http\Middleware\RequireTenantPaidPlan::class,
         ]);
 
         $middleware->web(append: [
